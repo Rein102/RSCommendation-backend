@@ -1,19 +1,19 @@
 """
 Recommendation service.
 
-Orchestrates the full recommendation pipeline:
-1. Read user preferences (features + categories) from Firestore in one fetch.
+1. Read the full user document from Firestore in one fetch.
 2. Build the 14-dim feature vector.
-3. Query the NN index for a larger candidate pool (k * 3).
-4. Re-rank candidates using a soft category preference boost.
-5. Return the top-k activity IDs.
+3. Query the NN index for a larger candidate pool (k * 3 + already-rated count).
+4. Exclude activities the user has already rated.
+5. Re-rank remaining candidates using a soft category preference boost.
+6. Return the top-k activity IDs.
 """
 
 from google.cloud.firestore import Client
 
 from src.ml.nearest_neighbor import NearestNeighborIndex
 from src.models.user import CategoryPreferences, FeaturePreferences
-from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS, get_user_preferences_raw
+from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS, get_user_data
 
 # How strongly category preference bends the NN ranking.
 # Score = cosine_similarity + ALPHA * (cat_pref - 0.5)
@@ -51,27 +51,33 @@ async def get_recommendations(
     list[str]
         Ordered list of activity document IDs, best match first.
     """
-    # 1. Fetch the full preferences map once.
-    preferences = await get_user_preferences_raw(db, uid)
+    # 1. Fetch the full user document once.
+    user_data = await get_user_data(db, uid)
+    preferences = user_data.get("preferences", {})
     features_raw = preferences.get("features", {})
     categories_raw = preferences.get("categories", {})
+    rated_ids: set[str] = set(user_data.get("activityRatings", {}).keys())
 
     # 2. Build the 14-dim feature vector (missing keys → 0.5).
     feature_vector = [features_raw.get(key, DEFAULT_VALUE) for key in WEIGHT_KEYS]
 
-    # 3. Parse category preferences; fall back to neutral defaults for missing slugs.
+    # 3. Parse category preferences; fall back to neutral defaults.
     category_prefs = CategoryPreferences(**{
         k: categories_raw.get(k, DEFAULT_VALUE)
         for k in CategoryPreferences.model_fields
     })
 
-    # 4. Query the NN index for a larger candidate pool to allow re-ranking headroom.
-    n_candidates = min(k * 3, len(activity_categories))
+    # 4. Query NN index for k*3 candidates, expanded to cover rated activities
+    #    that will be filtered out so we still have enough results after exclusion.
+    n_candidates = min(k * 3 + len(rated_ids), len(activity_categories))
     candidates: list[tuple[str, float]] = nn_index.query(
         feature_vector, k=n_candidates, return_distances=True
-    )  # type: ignore[assignment]
+    )
 
-    # 5. Re-rank: cosine_similarity + alpha * (cat_pref - 0.5)
+    # 5. Exclude activities the user has already rated (i.e. already tried).
+    candidates = [(aid, sim) for aid, sim in candidates if aid not in rated_ids]
+
+    # 6. Re-rank: cosine_similarity + alpha * (cat_pref - 0.5)
     scored: list[tuple[float, str]] = []
     for activity_id, similarity in candidates:
         category_slug = activity_categories.get(activity_id)

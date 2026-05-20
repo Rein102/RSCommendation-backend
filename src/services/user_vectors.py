@@ -1,8 +1,9 @@
 """
-User preference vector retrieval and construction.
+User data retrieval and vector construction.
 
-Fetches user preferences from Firestore and builds a 14-dimensional feature
-vector from the `preferences.features` sub-map, defaulting missing keys to 0.5.
+Provides helpers to fetch user documents from Firestore and build the
+14-dimensional feature vector from `preferences.features`, defaulting
+missing keys to 0.5.
 """
 
 from fastapi import HTTPException, status
@@ -70,11 +71,12 @@ async def get_user_vector(db: Client, user_id: str) -> list[float]:
     return [features.get(key, DEFAULT_VALUE) for key in WEIGHT_KEYS]
 
 
-async def get_user_preferences_raw(db: Client, user_id: str) -> dict:
+async def get_user_data(db: Client, user_id: str) -> dict:
     """
-    Fetch the full `preferences` map for a user.
+    Fetch the full user document for a given UID.
 
-    Returns the raw dict so callers can extract both `features` and `categories`.
+    Returns the raw Firestore dict so callers can extract any field
+    (e.g. `preferences`, `activityRatings`, `manualOverrides`).
     Raises HTTPException(404) if the user document does not exist.
     """
     user_doc = db.collection("users").document(user_id).get()
@@ -85,5 +87,4 @@ async def get_user_preferences_raw(db: Client, user_id: str) -> dict:
             detail=f"User {user_id} not found.",
         )
 
-    user_data = user_doc.to_dict()
-    return user_data.get("preferences", {})
+    return user_doc.to_dict()
