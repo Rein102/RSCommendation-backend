@@ -31,20 +31,11 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dotenv import load_dotenv
+from src.config import WEIGHT_KEYS
 from src.firebase import get_app, get_db
 from src.models.category import CategorySlug
 
 load_dotenv()
-
-# ---------------------------------------------------------------------------
-# Constants
-# ---------------------------------------------------------------------------
-
-WEIGHT_KEYS = [
-    "social", "goal", "energy_type", "variety",
-    "intensity", "strength", "fitness", "coordination", "flexibility",
-    "contact", "opponent", "social_interaction", "tactical", "mental_calm",
-]
 
 
 def w(scores: list[int]) -> dict[str, float]:
