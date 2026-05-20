@@ -10,11 +10,14 @@ Recommendation service.
 6. Return the top-k (activity_id, match_score) pairs.
 """
 
+from collections import defaultdict
+
 from google.cloud.firestore import Client
 
+from src.config import EXCLUDED_ACTIVITY_IDS, WEIGHT_KEYS
 from src.ml.nearest_neighbor import NearestNeighborIndex
 from src.models.user import CategoryPreferences
-from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS, get_user_data
+from src.services.user_vectors import DEFAULT_VALUE, get_user_data
 
 CATEGORY_BOOST_ALPHA = 0.3
 """
@@ -127,3 +130,40 @@ async def get_recommendations(
         (activity_id, _to_match_score(final_score))
         for final_score, activity_id in scored[:k]
     ]
+
+
+async def get_collaborative_recommendations(
+    uid: str,
+    k: int,
+    db: Client,
+    historical_user_activities: list[dict[str, float]],
+) -> list[str]:
+    """
+    Return the top-k collaborative activity IDs for a user.
+
+    For every historical user profile, compute a relevance weight equal to the
+    sum of frequencies for activities the current user has tried. Then aggregate
+    the historical user's other activities, weighted by that relevance and the
+    activity's frequency in their profile. Activities the user has already tried
+    and explicitly excluded IDs are filtered out.
+    """
+    user_data = await get_user_data(db, uid)
+    tried_activity_ids = set(user_data.get("activityRatings", {}).keys())
+
+    activity_scores: dict[str, float] = defaultdict(float)
+
+    for user_profile in historical_user_activities:
+        relevance = sum(
+            user_profile.get(activity_id, 0.0)
+            for activity_id in tried_activity_ids
+        )
+        if relevance == 0.0:
+            continue
+
+        for activity_id, freq in user_profile.items():
+            if activity_id in tried_activity_ids or activity_id in EXCLUDED_ACTIVITY_IDS:
+                continue
+            activity_scores[activity_id] += relevance * freq
+
+    ranked = sorted(activity_scores, key=lambda a: activity_scores[a], reverse=True)
+    return ranked[:k]

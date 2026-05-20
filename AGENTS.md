@@ -40,11 +40,13 @@ python tools/seed_activities.py
 - **Auth**: all protected routes use `src/dependencies.py:get_current_user` — verifies Firebase Bearer tokens, raises HTTP 401 on failure
 - **Routers**:
     - `src/routers/health.py` (public `GET /health`)
-    - `src/routers/recommendations.py` (auth-protected `GET /recommendations`)
+    - `src/routers/recommendations.py` (auth-protected `GET /recommendations`, `GET /recommendations/collaborative`)
     - `src/routers/derive_preferences.py` (auth-protected `POST /derive-preferences`)
+- **Shared constants**: `src/config.py` — single source of truth for `EXCLUDED_ACTIVITY_IDS` (excluded from the NN index and collaborative results) and `WEIGHT_KEYS` (canonical 14-key feature order). Imported by `main.py`, `src/services/user_vectors.py`, `src/services/recommendations.py`, and the seed/training scripts.
 - **ML index**: built at startup from Firestore `activities` collection (excluding `EXCLUDED_ACTIVITY_IDS`), stored at `app.state.nn_index`
 - **Activity category cache**: `app.state.activity_categories: dict[str, str]` — maps activity doc_id → category slug, built at startup to avoid per-request Firestore reads during re-ranking
 - **Activity weights cache**: `app.state.activity_weights: dict[str, dict[str, float]]` — maps activity doc_id → 14-key feature weights map. Consumed by the derive-preferences service to compute the rating-weighted feature average without re-fetching the activities collection.
+- **Historical user profiles cache**: `app.state.historical_user_activities: list[dict[str, float]]` — each entry is one historical user's `{activity_id: relative_frequency}` map, loaded from `model_artifacts/historical_user_activities.json` at startup via `src/storage.py:load_historical_activities()`. Consumed by the `/recommendations/collaborative` endpoint. Regenerated offline via `python tools/build_historical_profiles.py` (requires the RSC network drive).
 - **Models**: Pydantic schemas in `src/models/` — `category.py`, `user.py`, `recommendations.py`
 - **Services**: business logic in `src/services/` — `user_vectors.py`, `recommendations.py`, `derive_preferences.py`
 
@@ -96,6 +98,29 @@ used for ranking (similarity + category boost) from
   also clamps to 100 — both are "ideal match" territory.
 - The 40 floor means even the least-similar item in a top-k list still reads
   as a reasonable match.
+
+## Collaborative recommendation flow
+
+1. Client sends `GET /recommendations/collaborative?k=10` with a Firebase ID token
+2. Backend extracts `uid` from the verified token
+3. `src/services/recommendations.py:get_collaborative_recommendations()`:
+   a. Fetches `users/{uid}` from Firestore and reads `activityRatings`
+   b. For each historical user profile in `app.state.historical_user_activities`,
+      computes a relevance weight = Σ of historical user's frequencies for the
+      activities this user has tried. Profiles with zero overlap are skipped.
+   c. Aggregates the historical user's other activities, weighted by
+      `relevance × activity_frequency`. Tried activities and `EXCLUDED_ACTIVITY_IDS`
+      are filtered out of candidates.
+   d. Sorts by aggregated score, takes top-k activity IDs.
+4. Response: `{ item_ids: ["...", "...", ...] }` — ordered best match first.
+   Unlike `GET /recommendations`, this endpoint returns plain IDs with no
+   calibrated `match_score`; the aggregated relevance scores have no absolute
+   meaning and would require a separate calibration to be user-facing.
+
+The historical profiles are built offline by `python tools/build_historical_profiles.py`,
+which reads delta CSV files from the RSC network drive and writes
+`model_artifacts/historical_user_activities.json` (committed to the repo so
+the backend can load it at startup without network access).
 
 ## Derive-preferences flow
 
@@ -192,7 +217,7 @@ manualOverrides:     list[str]  Preference keys (mix of 14 feature keys + 10
 
 The following activity doc IDs are seeded into the Firestore `activities` collection
 (so the Flutter app can look up their metadata) but are **excluded from the NN index**
-at startup via `EXCLUDED_ACTIVITY_IDS` in `main.py`. They will never appear in
+at startup via `EXCLUDED_ACTIVITY_IDS` in `src/config.py`. They will never appear in
 recommendation results.
 
 - Meet & Play formats: `meet_and_play_beach_volleyball`, `meet_and_play_basketball`, `meet_and_play_volleyball`, `meet_and_play_tennis`, `beach_volleyball_meetplay`, `volleyball_meetplay`, `tennis_meetplay`

@@ -5,6 +5,11 @@ GET /recommendations
     - Requires a valid Firebase ID token (Authorization: Bearer <token>)
     - Reads the authenticated user's preferences from Firestore
     - Returns the k nearest activity IDs, re-ranked by category preference
+
+GET /recommendations/collaborative
+    - Requires a valid Firebase ID token (Authorization: Bearer <token>)
+    - Reads the authenticated user's activity history from Firestore
+    - Returns the k best activities based on similar historical users
 """
 
 from typing import Any
@@ -13,8 +18,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from src.dependencies import get_current_user
 from src.ml.nearest_neighbor import NearestNeighborIndex
-from src.models.recommendations import RecommendationItem, RecommendationResponse
-from src.services.recommendations import get_recommendations
+from src.models.recommendations import (
+    CollaborativeRecommendationResponse,
+    RecommendationItem,
+    RecommendationResponse,
+)
+from src.services.recommendations import get_collaborative_recommendations, get_recommendations
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 
@@ -60,3 +69,29 @@ async def recommendations(
             for item_id, match_score in results
         ]
     )
+
+
+@router.get("/collaborative", response_model=CollaborativeRecommendationResponse)
+async def collaborative_recommendations(
+    request: Request,
+    k: int = Query(default=10, ge=1, le=50, description="Number of recommendations to return."),
+    current_user: dict[str, Any] = Depends(get_current_user),
+) -> CollaborativeRecommendationResponse:
+    """
+    Return the k best collaborative recommendations for the authenticated user.
+
+    Activity history is read from `users/{uid}.activityRatings` in Firestore.
+    Results are based on overlap with historical user profiles loaded at startup.
+    """
+    historical_user_activities: list[dict[str, float]] = getattr(
+        request.app.state, "historical_user_activities", []
+    )
+
+    item_ids = await get_collaborative_recommendations(
+        uid=current_user["uid"],
+        k=k,
+        db=request.app.state.db,
+        historical_user_activities=historical_user_activities,
+    )
+
+    return CollaborativeRecommendationResponse(item_ids=item_ids)
