@@ -5,9 +5,31 @@ Usage
 -----
 1. At startup, call `build_index(vectors, item_ids)` to fit the index.
 2. At inference time, call `query(vector, k)` to get the k nearest item IDs,
-   optionally with cosine similarity scores for re-ranking.
+   optionally with similarity scores for re-ranking.
+
+Similarity metric
+-----------------
+Uses **Euclidean** distance, normalized into a [0, 1] similarity score:
+
+    similarity = 1 - euclidean_distance / sqrt(n_features)
+
+For vectors in `[0, 1]^n_features` the maximum possible Euclidean distance
+is `sqrt(n_features)` (opposite corners of the unit hypercube), so the
+normalization keeps similarity in `[0, 1]`.
+
+Why Euclidean rather than cosine for preference vectors
+-------------------------------------------------------
+Cosine similarity measures only the *direction* of two vectors, ignoring
+magnitude. For bounded preference vectors that's the wrong shape: a user
+with neutral preferences (`[0.5, ..., 0.5]`) and an activity that's
+"intense on everything" (`[0.9, ..., 0.9]`) have cosine similarity = 1.0,
+but they are clearly *not* a good match. Euclidean respects both
+direction and magnitude, and gives meaningfully wider spread across the
+`[0, 1]^14` weight space — top-K results land roughly in `[0.65, 0.95]`
+similarity instead of cosine's compressed `[0.85, 0.99]` band.
 """
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -19,8 +41,11 @@ from sklearn.neighbors import NearestNeighbors
 class NearestNeighborIndex:
     """Wraps a scikit-learn NearestNeighbors model with item ID tracking."""
 
-    _model: NearestNeighbors = field(default_factory=lambda: NearestNeighbors(metric="cosine"))
+    _model: NearestNeighbors = field(
+        default_factory=lambda: NearestNeighbors(metric="euclidean")
+    )
     _item_ids: list[str] = field(default_factory=list)
+    _n_features: int = 0
     _fitted: bool = False
 
     def fit(self, vectors: NDArray[np.float32], item_ids: list[str]) -> None:
@@ -36,6 +61,7 @@ class NearestNeighborIndex:
         """
         if len(vectors) != len(item_ids):
             raise ValueError("vectors and item_ids must have the same length.")
+        self._n_features = int(vectors.shape[1]) if len(vectors) > 0 else 0
         self._item_ids = item_ids
         self._model.fit(vectors)
         self._fitted = True
@@ -56,8 +82,9 @@ class NearestNeighborIndex:
         k:
             Number of neighbours to return.
         return_distances:
-            If True, return list of (item_id, cosine_similarity) tuples
-            instead of a plain list of item IDs. Similarity = 1 - distance.
+            If True, return list of (item_id, similarity) tuples instead
+            of a plain list of item IDs. Similarity is the normalized
+            Euclidean similarity: `1 - dist / sqrt(n_features)`, range [0, 1].
 
         Returns
         -------
@@ -72,8 +99,9 @@ class NearestNeighborIndex:
         distances, indices = self._model.kneighbors(vec, n_neighbors=k)
 
         if return_distances:
+            max_dist = math.sqrt(self._n_features) if self._n_features > 0 else 1.0
             return [
-                (self._item_ids[i], float(1.0 - distances[0][rank]))
+                (self._item_ids[i], float(1.0 - distances[0][rank] / max_dist))
                 for rank, i in enumerate(indices[0])
             ]
 

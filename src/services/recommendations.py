@@ -4,6 +4,7 @@ Recommendation service.
 1. Read the full user document from Firestore in one fetch.
 2. Build the 14-dim feature vector.
 3. Query the NN index for a larger candidate pool (k * 3 + already-rated count).
+   The NN index uses Euclidean similarity (see src.ml.nearest_neighbor).
 4. Exclude activities the user has already rated.
 5. Re-rank remaining candidates using a soft category preference boost.
 6. Return the top-k (activity_id, match_score) pairs.
@@ -17,8 +18,8 @@ from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS, get_user_data
 
 CATEGORY_BOOST_ALPHA = 0.3
 """
-Strength of the category preference boost on top of cosine similarity.
-    final_score = cosine_similarity + ALPHA * (cat_pref - 0.5)
+Strength of the category preference boost on top of NN similarity.
+    final_score = similarity + ALPHA * (cat_pref - 0.5)
 At ALPHA=0.3, a maximally preferred category (1.0) adds +0.15;
 a maximally disliked category (0.0) subtracts -0.15.
 
@@ -26,29 +27,30 @@ The boost drives ranking AND feeds into the displayed match score, so the
 displayed score is always monotonic with the rank.
 """
 
-MATCH_SCORE_INPUT_FLOOR = 0.70
+MATCH_SCORE_INPUT_FLOOR = 0.65
 MATCH_SCORE_INPUT_CEILING = 1.0
 MATCH_SCORE_DISPLAY_FLOOR = 40
 """
 Match score calibration.
 
 The displayed match (0-100) is a linear rescale of `final_score`
-(= cosine_similarity + category_boost) from
+(= NN similarity + category_boost) from
 [MATCH_SCORE_INPUT_FLOOR, MATCH_SCORE_INPUT_CEILING] onto [0, 100], then
 clamped to [MATCH_SCORE_DISPLAY_FLOOR, 100].
 
 Why these numbers:
-- Cosine similarity over 14-dim vectors in [0,1]^14 naturally clusters in the
-  upper band (~0.85-0.99) because all vectors live in the positive orthant.
-  A linear rescale spreads this band out across the upper half of the display
-  range instead of letting everything bunch at 99%.
-- A perfect feature match (cosine = 1.0, no boost) still displays as 100.
-  A near-perfect match plus a maximally preferred category (final_score > 1.0)
-  also displays as 100 — both qualify as "ideal match" territory.
-- The 40 floor guarantees that even the least-similar item in a top-k list
-  still reads as a reasonable match.
-- Using `final_score` (not raw cosine) guarantees that a higher displayed
-  score never ranks below a lower displayed score.
+- The NN index uses Euclidean similarity (see src.ml.nearest_neighbor),
+  which over 14-dim vectors in [0,1]^14 typically spreads top-K results
+  across roughly [0.65, 0.95]. The input range [0.65, 1.0] maps that
+  realistic band cleanly onto [0, 100].
+- A perfect feature match (similarity = 1.0, no boost) displays as 100.
+  A near-perfect match plus a maximally preferred category
+  (final_score > 1.0) also displays as 100 — both qualify as "ideal
+  match" territory.
+- The 40 floor guarantees that even the least-similar item in a top-k
+  list still reads as a reasonable match.
+- Using `final_score` (not raw similarity) guarantees that a higher
+  displayed score never ranks below a lower displayed score.
 """
 
 
@@ -71,7 +73,7 @@ async def get_recommendations(
     Return the top-k recommended (activity_id, match_score) pairs for a user.
 
     Match scores are calibrated 0-100 values derived from the same `final_score`
-    used for ranking (cosine similarity + category preference boost), so the
+    used for ranking (NN similarity + category preference boost), so the
     displayed score is always monotonic with the rank.
 
     Parameters

@@ -55,28 +55,43 @@ python tools/seed_activities.py
 3. `src/services/recommendations.py:get_recommendations()`:
    a. Fetches `users/{uid}` from Firestore — reads `preferences.features` and `preferences.categories` in one call
    b. Builds 14-dim feature vector (missing keys default to 0.5)
-   c. Queries the NN index for `k * 3 + |rated|` candidates with cosine similarity scores
+   c. Queries the NN index for `k * 3 + |rated|` candidates with Euclidean similarity scores (see "Similarity metric" below)
    d. Excludes activities the user has already rated
-   e. Re-ranks: `final_score = cosine_similarity + 0.3 * (category_pref - 0.5)`
-   f. Computes a calibrated 0–100 `match_score` per result from cosine similarity (see below)
+   e. Re-ranks: `final_score = similarity + 0.3 * (category_pref - 0.5)`
+   f. Computes a calibrated 0–100 `match_score` per result from `final_score` (see "Match score calibration" below)
    g. Returns top-k `(activity_id, match_score)` pairs
 4. Response: `{ items: [ { item_id: "...", match_score: 0-100 }, ... ] }` — ordered best match first
+
+### Similarity metric
+
+The NN index uses **Euclidean** distance, normalized into a `[0, 1]`
+similarity score: `similarity = 1 - euclidean_distance / sqrt(n_features)`.
+Defined in `src/ml/nearest_neighbor.py`.
+
+Euclidean (not cosine) because:
+- Cosine measures only direction, ignoring magnitude. For bounded preference
+  vectors in `[0, 1]^14`, two vectors like `[0.5, ..., 0.5]` (neutral) and
+  `[0.9, ..., 0.9]` (intense on everything) have cosine = 1.0, but they're
+  clearly not a good match — the user is neutral, the activity is intense.
+- Cosine values over `[0, 1]^14` cluster tightly in `[0.85, 0.99]`, which
+  saturates the display calibration ceiling. Euclidean similarity spreads
+  top-K results across roughly `[0.65, 0.95]`, giving meaningful
+  differentiation.
 
 ### Match score calibration
 
 The displayed `match_score` is a linear rescale of the same `final_score`
-used for ranking (cosine similarity + category boost) from
-`[0.70, 1.00] → [0, 100]`, then clamped to `[40, 100]`. Defined in
+used for ranking (similarity + category boost) from
+`[0.65, 1.00] → [0, 100]`, then clamped to `[40, 100]`. Defined in
 `src/services/recommendations.py` as `MATCH_SCORE_INPUT_FLOOR`,
 `MATCH_SCORE_INPUT_CEILING`, and `MATCH_SCORE_DISPLAY_FLOOR`.
 
-- Using `final_score` (not raw cosine) for the display guarantees that the
-  displayed score is **monotonic with the rank** — a higher-ranked item never
-  shows a lower number than a lower-ranked one.
-- Cosine similarities over 14-dim vectors in `[0,1]^14` naturally cluster in
-  the upper band (≈ 0.85–0.99). The rescale spreads this band across the
-  upper half of the display range instead of letting everything bunch at 99.
-- A perfect feature match (cosine = 1.0, no boost) displays as 100. A
+- Using `final_score` (not raw similarity) for the display guarantees that
+  the displayed score is **monotonic with the rank** — a higher-ranked item
+  never shows a lower number than a lower-ranked one.
+- The input range `[0.65, 1.00]` matches the realistic top-K Euclidean
+  similarity band, so the display naturally spans the full `0–100` range.
+- A perfect feature match (similarity = 1.0, no boost) displays as 100. A
   near-perfect match in a strongly preferred category (`final_score > 1.0`)
   also clamps to 100 — both are "ideal match" territory.
 - The 40 floor means even the least-similar item in a top-k list still reads
