@@ -90,7 +90,11 @@ used for ranking (cosine similarity + category boost) from
    a. Reads `users/{uid}` — gets `activityRatings`, current `preferences`, and `manualOverrides`
    b. Computes pure rating-weighted derivation:
       - For each of 14 feature keys: `Σ(norm_rating × activity_weight) / Σ(norm_rating)` (default 0.5)
-      - For each of 10 category slugs: `mean(norm_rating)` across rated activities in that slug (default 0.5)
+      - For each of 10 category slugs (Bayesian-smoothed mean):
+        `(Σ norm_rating + PRIOR_STRENGTH × 0.5) / (n_ratings + PRIOR_STRENGTH)`
+        with `PRIOR_STRENGTH = 2.0`. Prevents a single rating from saturating
+        the category to 1.0 (1× 5★ → 0.67, 10× 5★ → 0.92). Default 0.5 for
+        unrated categories falls out of the formula naturally.
       - `norm_rating = rating / 5.0`
    c. Merges with manual overrides: for each key in `manualOverrides`, keeps the current value from `users/{uid}.preferences` instead of the derived one
    d. Writes merged result to `users/{uid}.preferences` (Firestore merge)
