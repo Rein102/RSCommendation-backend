@@ -55,10 +55,32 @@ python tools/seed_activities.py
 3. `src/services/recommendations.py:get_recommendations()`:
    a. Fetches `users/{uid}` from Firestore — reads `preferences.features` and `preferences.categories` in one call
    b. Builds 14-dim feature vector (missing keys default to 0.5)
-   c. Queries the NN index for `k * 3` candidates with cosine similarity scores
-   d. Re-ranks: `score = cosine_similarity + 0.3 * (category_pref - 0.5)`
-   e. Returns top-k activity IDs
-4. Response: `{ item_ids: [...], user_uid: "..." }`
+   c. Queries the NN index for `k * 3 + |rated|` candidates with cosine similarity scores
+   d. Excludes activities the user has already rated
+   e. Re-ranks: `final_score = cosine_similarity + 0.3 * (category_pref - 0.5)`
+   f. Computes a calibrated 0–100 `match_score` per result from cosine similarity (see below)
+   g. Returns top-k `(activity_id, match_score)` pairs
+4. Response: `{ items: [ { item_id: "...", match_score: 0-100 }, ... ] }` — ordered best match first
+
+### Match score calibration
+
+The displayed `match_score` is a linear rescale of the same `final_score`
+used for ranking (cosine similarity + category boost) from
+`[0.70, 1.00] → [0, 100]`, then clamped to `[40, 100]`. Defined in
+`src/services/recommendations.py` as `MATCH_SCORE_INPUT_FLOOR`,
+`MATCH_SCORE_INPUT_CEILING`, and `MATCH_SCORE_DISPLAY_FLOOR`.
+
+- Using `final_score` (not raw cosine) for the display guarantees that the
+  displayed score is **monotonic with the rank** — a higher-ranked item never
+  shows a lower number than a lower-ranked one.
+- Cosine similarities over 14-dim vectors in `[0,1]^14` naturally cluster in
+  the upper band (≈ 0.85–0.99). The rescale spreads this band across the
+  upper half of the display range instead of letting everything bunch at 99.
+- A perfect feature match (cosine = 1.0, no boost) displays as 100. A
+  near-perfect match in a strongly preferred category (`final_score > 1.0`)
+  also clamps to 100 — both are "ideal match" territory.
+- The 40 floor means even the least-similar item in a top-k list still reads
+  as a reasonable match.
 
 ## Derive-preferences flow
 

@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from src.dependencies import get_current_user
 from src.ml.nearest_neighbor import NearestNeighborIndex
-from src.models.recommendations import RecommendationResponse
+from src.models.recommendations import RecommendationItem, RecommendationResponse
 from src.services.recommendations import get_recommendations
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
@@ -46,7 +46,7 @@ async def recommendations(
         request.app.state, "activity_categories", {}
     )
 
-    item_ids = await get_recommendations(
+    results = await get_recommendations(
         uid=current_user["uid"],
         k=k,
         db=request.app.state.db,
@@ -54,4 +54,9 @@ async def recommendations(
         activity_categories=activity_categories,
     )
 
-    return RecommendationResponse(item_ids=item_ids)
+    return RecommendationResponse(
+        items=[
+            RecommendationItem(item_id=item_id, match_score=match_score)
+            for item_id, match_score in results
+        ]
+    )
