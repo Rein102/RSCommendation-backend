@@ -1,16 +1,22 @@
 """
 Derive a user's preference vector from their raw activity ratings.
 
-Algorithm (port of the previous Flutter `ActivityPreferenceService`):
+Algorithm:
 
 For each of the 14 feature keys:
     feature[k] = Σ(norm_rating × activity_weight[k]) / Σ(norm_rating)
 where `norm_rating = rating / 5.0`. Defaults to 0.5 when no rated activity
 contributes to that key.
 
-For each of the 10 category slugs:
-    category[slug] = mean(norm_rating) across all rated activities in that slug.
-Defaults to 0.5 when the user has rated nothing in that category.
+For each of the 10 category slugs (Bayesian-smoothed mean):
+    category[slug] = (Σ norm_rating + PRIOR_STRENGTH * 0.5)
+                   / (n_ratings_in_slug + PRIOR_STRENGTH)
+This behaves like adding PRIOR_STRENGTH hypothetical neutral ratings (0.5)
+to the user's data, so a single 5★ rating no longer instantly saturates a
+category preference to 1.0 (it yields ≈0.67 with PRIOR_STRENGTH=2.0). See
+the `CATEGORY_PRIOR_STRENGTH` docstring for the full rationale and table.
+Defaults to 0.5 when the user has rated nothing in that category (the
+formula returns 0.5 naturally when n_ratings = 0).
 
 Per-dimension manual override merge:
     For each key in `users/{uid}.manualOverrides`, the existing value in
@@ -28,9 +34,35 @@ from google.cloud.firestore import Client
 from src.models.category import CategorySlug
 from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS
 
-# Derived from the canonical CategorySlug enum so this list stays in sync
-# automatically if new categories are ever added.
 CATEGORY_SLUGS: list[str] = [slug.value for slug in CategorySlug]
+"""
+Canonical category slugs. Derived from the CategorySlug enum so this list
+stays in sync automatically if new categories are added.
+"""
+
+CATEGORY_PRIOR_STRENGTH = 2.0
+CATEGORY_PRIOR_MEAN = 0.5
+"""
+Bayesian prior on per-category preferences.
+
+Without smoothing, `mean(norm_ratings)` over a single 5★ rating yields 1.0
+(maxing out the category-preference boost and saturating displayed match
+scores for everything in that category). The smoothed estimator
+
+    cat = (Σ norm_ratings + STRENGTH × MEAN) / (n_ratings + STRENGTH)
+
+behaves as if STRENGTH hypothetical ratings of value MEAN had been added
+to the user's data. With STRENGTH=2, MEAN=0.5 (neutral), a single rating
+contributes ~1/3 of the final estimate; the prior contributes 2/3.
+
+Effect on a category preference as 5★ ratings accumulate:
+     1 ×  5★ -> 0.667
+     3 ×  5★ -> 0.800
+     5 ×  5★ -> 0.857
+    10 ×  5★ -> 0.917
+The estimator only approaches 1.0 asymptotically, so no realistic number
+of ratings will fully max out a category preference.
+"""
 
 
 def _derive_pure(
@@ -81,9 +113,10 @@ def _derive_pure(
 
     def category(slug: str) -> float:
         count = category_counts.get(slug, 0)
-        if count == 0:
-            return DEFAULT_VALUE
-        return max(0.0, min(1.0, category_sums[slug] / count))
+        smoothed = (
+            category_sums.get(slug, 0.0) + CATEGORY_PRIOR_STRENGTH * CATEGORY_PRIOR_MEAN
+        ) / (count + CATEGORY_PRIOR_STRENGTH)
+        return max(0.0, min(1.0, smoothed))
 
     return (
         {k: feature(k)  for k in WEIGHT_KEYS},
