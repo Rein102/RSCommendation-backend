@@ -84,8 +84,8 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     ("beach_tennis",         "Beach Tennis",     "Beachtennis",           None,                    C.racket_sports, "sports_tennis",   [3,3,4,4,4,3,4,4,3,1,5,4,3,1]),
     ("dynamic_tennis",       "Dynamic Tennis",   "Dynamic tennis",        None,                    C.racket_sports, "sports_tennis",   [3,4,4,4,4,3,5,4,3,1,5,4,4,1]),
     ("pickleball",           "Pickleball",       "Pickleball",            None,                    C.racket_sports, "sports_tennis",   [4,2,3,3,3,2,4,4,2,1,5,4,4,1]),
-    ("racket_event_outdoor", "Racket Event",     "Racket Event",          "Outdoor",               C.racket_sports, "sports_tennis",   [4,2,3,5,3,2,4,4,2,1,4,4,3,1]),
-    ("racket_event_indoor",  "Racket Event",     "Racket Event",          "Indoor",                C.racket_sports, "sports_tennis",   [4,2,3,5,3,2,4,4,2,1,4,4,3,1]),
+    # ("racket_event_outdoor", "Racket Event",     "Racket Event",          "Outdoor",               C.racket_sports, "sports_tennis",   [4,2,3,5,3,2,4,4,2,1,4,4,3,1]),
+    # ("racket_event_indoor",  "Racket Event",     "Racket Event",          "Indoor",                C.racket_sports, "sports_tennis",   [4,2,3,5,3,2,4,4,2,1,4,4,3,1]),
     ("squash",               "Squash",           "Squash",                None,                    C.racket_sports, "sports_tennis",   [2,5,5,4,5,4,5,5,3,1,5,2,4,1]),
     ("table_tennis",         "Table Tennis",     "Tafeltennis",           None,                    C.racket_sports, "sports_tennis",   [3,3,4,4,3,2,4,5,3,1,5,3,4,1]),
     ("tennis",               "Tennis",           "Tennis",                None,                    C.racket_sports, "sports_tennis",   [3,4,4,4,4,3,5,4,3,1,5,4,4,1]),
@@ -96,7 +96,7 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     ("aikido",                   "Aikido",          "Aikido",              None,           C.combat_sports, "sports_martial_arts", [3,2,3,4,3,3,3,4,4,4,2,3,3,3]),
     ("bjj",                      "Brazilian Jiu-Jitsu","Braziliaans Jiu Jitsu", None,     C.combat_sports, "sports_martial_arts", [3,5,4,5,5,5,4,5,3,5,5,3,5,1]),
     ("boxing",                   "Boxing",          "Boksen",              None,           C.combat_sports, "sports_mma",          [3,5,5,4,5,5,5,4,3,5,5,3,4,1]),
-    ("boxing_women",             "Boxing",          "Boksen",              "Women",        C.combat_sports, "sports_mma",          [3,4,5,4,5,5,5,4,3,4,5,4,4,1]),
+    # ("boxing_women",             "Boxing",          "Boksen",              "Women",        C.combat_sports, "sports_mma",          [3,4,5,4,5,5,5,4,3,4,5,4,4,1]),
     ("fencing",                  "Fencing",         "Schermen",            None,           C.combat_sports, None,                  [3,5,5,4,4,3,4,5,3,2,5,2,5,2]),
     ("jiu_jitsu",                "Jiu-Jitsu",       "Jiu Jitsu",           None,           C.combat_sports, "sports_martial_arts", [3,5,4,4,5,5,4,5,3,5,5,3,5,1]),
     ("judo",                     "Judo",            "Judo",                None,           C.combat_sports, "sports_martial_arts", [3,5,4,4,4,5,4,4,3,5,5,3,4,1]),
@@ -106,8 +106,8 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     ("krav_maga",                "Krav Maga",       "Krav Maga",           None,           C.combat_sports, "sports_martial_arts", [3,4,5,4,5,5,4,4,3,5,5,3,4,1]),
     ("mma",                      "Mixed Martial Arts","Mixed Martial Arts", None,          C.combat_sports, "sports_mma",          [3,5,5,5,5,5,5,4,3,5,5,3,5,1]),
     ("self_defence",             "Self-Defence",    "Zelfverdediging",     None,           C.combat_sports, "sports_martial_arts", [3,2,4,4,3,3,3,4,3,4,3,3,3,2]),
-    ("self_defence_empowerment", "Self-Defence",    "Zelfverdediging",     "Empowerment",  C.combat_sports, "sports_martial_arts", [3,2,4,4,3,3,3,4,3,3,2,3,3,2]),
-    ("self_defence_women",       "Self-Defence",    "Zelfverdediging",     "Women",        C.combat_sports, "sports_martial_arts", [3,2,4,4,3,3,3,4,3,4,3,3,3,2]),
+    # ("self_defence_empowerment", "Self-Defence",    "Zelfverdediging",     "Empowerment",  C.combat_sports, "sports_martial_arts", [3,2,4,4,3,3,3,4,3,3,2,3,3,2]),
+    # ("self_defence_women",       "Self-Defence",    "Zelfverdediging",     "Women",        C.combat_sports, "sports_martial_arts", [3,2,4,4,3,3,3,4,3,4,3,3,3,2]),
 
     # -------------------------------------------------------------------------
     # Dance
@@ -130,21 +130,21 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     ("barbell_workout",              "Barbell Workout",   "Barbell workout",        None,             C.fitness_strength, "fitness_center", [2,3,3,2,4,5,3,3,2,1,1,2,2,1]),
     ("barre_workout",                "Barre Workout",     "Barre workout",          None,             C.fitness_strength, "fitness_center", [3,1,2,3,3,3,3,4,5,1,1,3,2,3]),
     ("body_workout",                 "Body Workout",      "Body workout",           None,             C.fitness_strength, "fitness_center", [3,1,2,3,3,3,3,3,3,1,1,3,2,2]),
-    ("body_workout_basic",           "Body Workout",      "Body workout",           "Basic",          C.fitness_strength, "fitness_center", [3,1,2,3,3,3,3,3,3,1,1,3,2,2]),
-    ("body_workout_shape",           "Body Workout",      "Body workout",           "Shape",          C.fitness_strength, "fitness_center", [3,2,3,3,4,4,4,3,3,1,1,3,2,2]),
+    # ("body_workout_basic",           "Body Workout",      "Body workout",           "Basic",          C.fitness_strength, "fitness_center", [3,1,2,3,3,3,3,3,3,1,1,3,2,2]),
+    # ("body_workout_shape",           "Body Workout",      "Body workout",           "Shape",          C.fitness_strength, "fitness_center", [3,2,3,3,4,4,4,3,3,1,1,3,2,2]),
     ("bom",                          "BOM",               "BOM",                    None,             C.fitness_strength, "fitness_center", [3,1,2,3,3,2,3,3,4,1,1,3,2,3]),
     ("bosu",                         "Bosu",              "Bosu",                   None,             C.fitness_strength, "fitness_center", [3,1,2,4,3,3,3,5,4,1,1,3,2,3]),
     ("fitness",                      "Fitness / Gym",     "Fitness",                None,             C.fitness_strength, "fitness_center", [2,2,2,3,3,4,3,3,2,1,1,2,2,2]),
-    ("fitness_workshop_glute",       "Fitness Workshop",  "Fitness Workshop",       "Glute Training", C.fitness_strength, "fitness_center", [2,2,2,3,3,4,3,3,3,1,1,2,2,2]),
-    ("fitness_workshop_handstand",   "Fitness Workshop",  "Fitness Workshop",       "Handstand",      C.fitness_strength, "fitness_center", [2,2,3,5,3,4,2,5,4,1,1,2,2,2]),
-    ("fitness_workshop_pullup",      "Fitness Workshop",  "Fitness Workshop",       "Pull-up",        C.fitness_strength, "fitness_center", [2,3,4,3,4,5,3,3,2,1,1,2,2,1]),
-    ("fitness_workshop_weightlifting","Fitness Workshop", "Fitness Workshop",       "Weightlifting",  C.fitness_strength, "fitness_center", [2,3,4,3,4,5,3,3,2,1,1,2,2,1]),
+    # ("fitness_workshop_glute",       "Fitness Workshop",  "Fitness Workshop",       "Glute Training", C.fitness_strength, "fitness_center", [2,2,2,3,3,4,3,3,3,1,1,2,2,2]),
+    # ("fitness_workshop_handstand",   "Fitness Workshop",  "Fitness Workshop",       "Handstand",      C.fitness_strength, "fitness_center", [2,2,3,5,3,4,2,5,4,1,1,2,2,2]),
+    # ("fitness_workshop_pullup",      "Fitness Workshop",  "Fitness Workshop",       "Pull-up",        C.fitness_strength, "fitness_center", [2,3,4,3,4,5,3,3,2,1,1,2,2,1]),
+    # ("fitness_workshop_weightlifting","Fitness Workshop", "Fitness Workshop",       "Weightlifting",  C.fitness_strength, "fitness_center", [2,3,4,3,4,5,3,3,2,1,1,2,2,1]),
     ("gymles",                       "Gym Class",         "Gymles",                 None,             C.fitness_strength, "fitness_center", [4,1,3,4,4,3,4,4,4,1,1,4,2,2]),
     ("hyrox",                        "Hyrox",             "Hyrox",                  None,             C.fitness_strength, "fitness_center", [3,5,3,5,5,5,5,4,2,1,1,3,3,1]),
     ("kracht_sport",                 "Strength Training", "Krachttraining",         None,             C.fitness_strength, "fitness_center", [2,3,3,2,4,5,3,2,2,1,1,2,2,1]),
-    ("kracht_sport_ond",             "Strength Support",  "Kracht sportondersteunend", None,          C.fitness_strength, "fitness_center", [2,2,3,3,4,4,3,3,2,1,1,2,2,2]),
-    ("kracht_tech_lower",            "Strength Tech: Lower","Kracht techniek Onderlijf","Lower Body", C.fitness_strength, "fitness_center", [2,2,3,2,4,5,3,2,2,1,1,2,2,2]),
-    ("kracht_tech_upper",            "Strength Tech: Upper","Kracht techniek Bovenlijf","Upper Body", C.fitness_strength, "fitness_center", [2,2,4,2,4,5,2,2,2,1,1,2,2,2]),
+    # ("kracht_sport_ond",             "Strength Support",  "Kracht sportondersteunend", None,          C.fitness_strength, "fitness_center", [2,2,3,3,4,4,3,3,2,1,1,2,2,2]),
+    # ("kracht_tech_lower",            "Strength Tech: Lower","Kracht techniek Onderlijf","Lower Body", C.fitness_strength, "fitness_center", [2,2,3,2,4,5,3,2,2,1,1,2,2,2]),
+    # ("kracht_tech_upper",            "Strength Tech: Upper","Kracht techniek Bovenlijf","Upper Body", C.fitness_strength, "fitness_center", [2,2,4,2,4,5,2,2,2,1,1,2,2,2]),
     ("mom_fit",                      "Mom Fit",           "Mom Fit",                None,             C.fitness_strength, "fitness_center", [4,1,2,3,3,3,3,3,3,1,1,4,1,3]),
     ("weightlifting",                "Weightlifting",     "Gewichtheffen",          None,             C.fitness_strength, "fitness_center", [1,5,5,2,5,5,3,3,2,1,1,1,3,1]),
 
@@ -153,7 +153,7 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     # -------------------------------------------------------------------------
     ("body_workout_cardio", "Body Workout",       "Body workout",           "Cardio",       C.group_cardio, "fitness_center",  [3,1,2,3,4,2,5,3,3,1,1,3,2,2]),
     ("dance_workout",       "Dance Workout",      "Dance workout",          None,           C.group_cardio, "fitness_center",  [4,1,3,5,4,2,5,4,4,1,1,4,2,2]),
-    ("dance_workout_60",    "Dance Workout 60+",  "Dance workout 60+",      None,           C.group_cardio, "fitness_center",  [4,1,2,4,3,2,4,3,4,1,1,4,2,3]),
+    # ("dance_workout_60",    "Dance Workout 60+",  "Dance workout 60+",      None,           C.group_cardio, "fitness_center",  [4,1,2,4,3,2,4,3,4,1,1,4,2,3]),
     ("hiit",                "HIIT",               "High Intensity Interval", None,          C.group_cardio, "fitness_center",  [3,2,5,4,5,4,5,3,2,1,1,3,2,1]),
     ("solo_spinning",       "Solo Spinning",      "Solo spinning",          None,           C.group_cardio, "directions_bike", [1,1,2,2,4,2,5,2,1,1,1,1,1,2]),
     ("spinning",            "Spinning",           "Spinning",               None,           C.group_cardio, "directions_bike", [3,2,1,2,4,2,5,3,2,1,1,3,2,2]),
@@ -201,7 +201,7 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     ("bootcamp",                  "Bootcamp",         "Bootcamp",          None,                    C.outdoor_adventure, "fitness_center", [4,2,3,5,5,4,5,4,3,2,1,4,3,2]),
     ("bouldering",                "Bouldering",       "Boulderen",         None,                    C.outdoor_adventure, "landscape",      [2,3,4,5,4,5,4,5,4,1,1,2,4,2]),
     ("climbing",                  "Climbing",         "Klimmen",           None,                    C.outdoor_adventure, "landscape",      [2,3,4,4,4,5,4,5,4,1,1,2,3,2]),
-    ("climbing_bouldering_sport", "Climbing",         "Klimmen",           "Bouldering/Sport Climbing",C.outdoor_adventure,"landscape",    [2,3,4,5,4,5,4,5,4,1,1,2,3,2]),
+    # ("climbing_bouldering_sport", "Climbing",         "Klimmen",           "Bouldering/Sport Climbing",C.outdoor_adventure,"landscape",    [2,3,4,5,4,5,4,5,4,1,1,2,3,2]),
     ("fitness_outdoor",           "Outdoor Fitness",  "Fitness outdoor",   None,                    C.outdoor_adventure, "landscape",      [3,2,3,4,4,4,4,3,2,1,1,3,2,2]),
     ("next_level_outdoor",        "Next Level Outdoor","Next level outdoor",None,                   C.outdoor_adventure, "landscape",      [3,3,4,4,5,4,5,4,3,1,1,3,2,2]),
     ("sailing",                   "Sailing",          "Zeilen",            None,                    C.outdoor_adventure, "sailing",        [3,3,3,5,3,3,3,4,2,1,1,3,5,3]),
@@ -211,20 +211,20 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     # -------------------------------------------------------------------------
     # Creative & cultural
     # -------------------------------------------------------------------------
-    ("drawing_painting",         "Drawing & Painting",  "Tekenen - schilderen",  None,              C.creative_cultural, "palette",        [1,1,1,4,1,1,1,3,2,1,1,1,1,4]),
-    ("drawing_painting_life",    "Drawing & Painting",  "Tekenen - schilderen",  "Life Drawing",    C.creative_cultural, "palette",        [2,1,1,5,1,1,1,3,2,1,1,2,2,4]),
-    ("guitar",                   "Guitar",              "Gitaar",                None,              C.creative_cultural, "music_note",     [2,1,1,3,1,1,1,3,3,1,1,2,2,4]),
-    ("literature",               "Literature",          "Literatuur",            None,              C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,4]),
-    ("literature_genre_fiction", "Literature",          "Literatuur",            "Genre Fiction",   C.creative_cultural, "menu_book",      [2,1,1,3,1,1,1,1,1,1,1,2,1,4]),
-    ("literature_gore_poetry",   "Literature",          "Literatuur",            "Gore Poetry",     C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,3]),
-    ("literature_poetry",        "Literature",          "Literatuur",            "Poetry",          C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,5]),
-    ("literature_poetry_visual", "Literature",          "Literatuur",            "Poetry & Visual Art",C.creative_cultural,"menu_book",    [2,1,1,5,1,1,1,3,2,1,1,2,3,5]),
-    ("literature_short_story",   "Literature",          "Literatuur",            "Short Story",     C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,4]),
-    ("photography",              "Photography",         "Fotografie",            None,              C.creative_cultural, "photo_camera",   [2,1,1,4,1,1,1,3,2,1,1,2,2,4]),
-    ("singer_songwriter",        "Singer-Songwriter",   "Singer-songwriter",     None,              C.creative_cultural, "music_note",     [1,1,1,4,1,1,1,3,1,1,1,1,1,4]),
-    ("theatre",                  "Theatre",             "Theater",               None,              C.creative_cultural, "theater_comedy", [4,1,2,5,2,1,2,5,3,1,1,5,2,3]),
-    ("theatre_improv",           "Theatre Improvisation","Theater Improvisatie",  "Improv Theatre",  C.creative_cultural, "theater_comedy", [5,1,2,5,2,1,2,5,3,1,1,5,3,2]),
-    ("vocals",                   "Vocals",              "Zang",                  None,              C.creative_cultural, "music_note",     [2,1,1,4,1,1,1,3,1,1,1,2,1,4]),
+    # ("drawing_painting",         "Drawing & Painting",  "Tekenen - schilderen",  None,              C.creative_cultural, "palette",        [1,1,1,4,1,1,1,3,2,1,1,1,1,4]),
+    # ("drawing_painting_life",    "Drawing & Painting",  "Tekenen - schilderen",  "Life Drawing",    C.creative_cultural, "palette",        [2,1,1,5,1,1,1,3,2,1,1,2,2,4]),
+    # ("guitar",                   "Guitar",              "Gitaar",                None,              C.creative_cultural, "music_note",     [2,1,1,3,1,1,1,3,3,1,1,2,2,4]),
+    # ("literature",               "Literature",          "Literatuur",            None,              C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,4]),
+    # ("literature_genre_fiction", "Literature",          "Literatuur",            "Genre Fiction",   C.creative_cultural, "menu_book",      [2,1,1,3,1,1,1,1,1,1,1,2,1,4]),
+    # ("literature_gore_poetry",   "Literature",          "Literatuur",            "Gore Poetry",     C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,3]),
+    # ("literature_poetry",        "Literature",          "Literatuur",            "Poetry",          C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,5]),
+    # ("literature_poetry_visual", "Literature",          "Literatuur",            "Poetry & Visual Art",C.creative_cultural,"menu_book",    [2,1,1,5,1,1,1,3,2,1,1,2,3,5]),
+    # ("literature_short_story",   "Literature",          "Literatuur",            "Short Story",     C.creative_cultural, "menu_book",      [2,1,1,4,1,1,1,2,1,1,1,2,2,4]),
+    # ("photography",              "Photography",         "Fotografie",            None,              C.creative_cultural, "photo_camera",   [2,1,1,4,1,1,1,3,2,1,1,2,2,4]),
+    # ("singer_songwriter",        "Singer-Songwriter",   "Singer-songwriter",     None,              C.creative_cultural, "music_note",     [1,1,1,4,1,1,1,3,1,1,1,1,1,4]),
+    # ("theatre",                  "Theatre",             "Theater",               None,              C.creative_cultural, "theater_comedy", [4,1,2,5,2,1,2,5,3,1,1,5,2,3]),
+    # ("theatre_improv",           "Theatre Improvisation","Theater Improvisatie",  "Improv Theatre",  C.creative_cultural, "theater_comedy", [5,1,2,5,2,1,2,5,3,1,1,5,3,2]),
+    # ("vocals",                   "Vocals",              "Zang",                  None,              C.creative_cultural, "music_note",     [2,1,1,4,1,1,1,3,1,1,1,2,1,4]),
 
     # -------------------------------------------------------------------------
     # Excluded from NN index — seeded for metadata completeness only.
@@ -233,33 +233,33 @@ ACTIVITIES: list[tuple[str, str, str, str | None, CategorySlug, str | None, list
     # -------------------------------------------------------------------------
 
     # Meet & Play event formats
-    ("beach_volleyball_meetplay",      "Beach Volleyball",  "Beachvolleybal",   "Meet & Play",           C.team_sports,   "sports_volleyball",  [5,2,4,4,4,4,5,5,3,1,4,5,3,1]),
-    ("volleyball_meetplay",            "Volleyball",        "Volleybal",        "Meet & Play",           C.team_sports,   "sports_volleyball",  [5,2,4,4,4,3,5,4,3,1,5,5,3,1]),
-    ("tennis_meetplay",                "Tennis",            "Tennis",           "Meet & Play",           C.racket_sports, "sports_tennis",      [4,2,4,4,4,3,4,4,3,1,5,4,3,1]),
-    ("meet_and_play_beach_volleyball", "Meet & Play",       "Meet & Play",      "Beach Volleyball",      C.team_sports,   "sports_volleyball",  [5,2,4,4,4,3,5,4,3,1,5,5,3,1]),
-    ("meet_and_play_basketball",       "Meet & Play",       "Meet & Play",      "Basketball",            C.team_sports,   "sports_basketball",  [5,2,4,4,4,3,5,4,3,3,5,5,3,1]),
-    ("meet_and_play_volleyball",       "Meet & Play",       "Meet & Play",      "Volleyball",            C.team_sports,   "sports_volleyball",  [5,2,4,4,4,3,5,4,3,1,5,5,3,1]),
-    ("meet_and_play_tennis",           "Meet & Play",       "Meet & Play",      "Tennis",                C.racket_sports, "sports_tennis",      [4,2,4,4,4,3,4,4,3,1,5,4,3,1]),
+    # ("beach_volleyball_meetplay",      "Beach Volleyball",  "Beachvolleybal",   "Meet & Play",           C.team_sports,   "sports_volleyball",  [5,2,4,4,4,4,5,5,3,1,4,5,3,1]),
+    # ("volleyball_meetplay",            "Volleyball",        "Volleybal",        "Meet & Play",           C.team_sports,   "sports_volleyball",  [5,2,4,4,4,3,5,4,3,1,5,5,3,1]),
+    # ("tennis_meetplay",                "Tennis",            "Tennis",           "Meet & Play",           C.racket_sports, "sports_tennis",      [4,2,4,4,4,3,4,4,3,1,5,4,3,1]),
+    # ("meet_and_play_beach_volleyball", "Meet & Play",       "Meet & Play",      "Beach Volleyball",      C.team_sports,   "sports_volleyball",  [5,2,4,4,4,3,5,4,3,1,5,5,3,1]),
+    # ("meet_and_play_basketball",       "Meet & Play",       "Meet & Play",      "Basketball",            C.team_sports,   "sports_basketball",  [5,2,4,4,4,3,5,4,3,3,5,5,3,1]),
+    # ("meet_and_play_volleyball",       "Meet & Play",       "Meet & Play",      "Volleyball",            C.team_sports,   "sports_volleyball",  [5,2,4,4,4,3,5,4,3,1,5,5,3,1]),
+    # ("meet_and_play_tennis",           "Meet & Play",       "Meet & Play",      "Tennis",                C.racket_sports, "sports_tennis",      [4,2,4,4,4,3,4,4,3,1,5,4,3,1]),
 
     # Internal competition
-    ("internal_comp",    "Internal Competition", "Interne Competitie",    "Customer Participation", C.team_sports,        None,             [4,5,3,4,4,3,4,3,2,1,4,4,4,1]),
+    # ("internal_comp",    "Internal Competition", "Interne Competitie",    "Customer Participation", C.team_sports,        None,             [4,5,3,4,4,3,4,3,2,1,4,4,4,1]),
 
     # Assessment & advisory services
-    ("fms_test",                 "FMS Test",        "FMS-test",          None,                    C.fitness_strength,  None,             [1,1,1,2,1,1,1,3,2,1,1,1,1,2]),
-    ("run_analysis",             "Running Analysis", "Hardloopanalyse",  None,                    C.individual_sports, None,             [1,1,1,2,1,1,2,2,1,1,1,1,2,2]),
-    ("nutrition_advice",         "Nutrition Advice", "Voedingsadvies",   "General",               C.creative_cultural, None,             [1,1,1,2,1,1,1,1,1,1,1,1,1,3]),
-    ("nutrition_advice_medical", "Nutrition Advice", "Voedingsadvies",   "Medical/Sport-focused", C.creative_cultural, None,             [1,2,1,2,1,1,1,1,1,1,1,1,2,3]),
+    # ("fms_test",                 "FMS Test",        "FMS-test",          None,                    C.fitness_strength,  None,             [1,1,1,2,1,1,1,3,2,1,1,1,1,2]),
+    # ("run_analysis",             "Running Analysis", "Hardloopanalyse",  None,                    C.individual_sports, None,             [1,1,1,2,1,1,2,2,1,1,1,1,2,2]),
+    # ("nutrition_advice",         "Nutrition Advice", "Voedingsadvies",   "General",               C.creative_cultural, None,             [1,1,1,2,1,1,1,1,1,1,1,1,1,3]),
+    # ("nutrition_advice_medical", "Nutrition Advice", "Voedingsadvies",   "Medical/Sport-focused", C.creative_cultural, None,             [1,2,1,2,1,1,1,1,1,1,1,1,2,3]),
 
     # Generic umbrella entries (not specific activities)
-    ("culture",      "Culture",     "Cultuur",   None, C.creative_cultural, None,             [3,1,1,3,1,1,1,2,2,1,1,3,2,4]),
-    ("mental_sport", "Mental Sports Coaching", "Mentale sportbegeleiding", None, C.mind_body, "self_improvement", [2,1,1,3,1,1,1,1,1,1,1,2,2,5]),
+    # ("culture",      "Culture",     "Cultuur",   None, C.creative_cultural, None,             [3,1,1,3,1,1,1,2,2,1,1,3,2,4]),
+    # ("mental_sport", "Mental Sports Coaching", "Mentale sportbegeleiding", None, C.mind_body, "self_improvement", [2,1,1,3,1,1,1,1,1,1,1,2,2,5]),
 
     # One-off events
-    ("lecture",        "Lecture",             "Lezing",           None,         C.creative_cultural, "menu_book",      [2,1,1,2,1,1,1,1,1,1,1,2,2,4]),
-    ("performance",    "Performance / Show",  "Voorstelling",     None,         C.creative_cultural, "theater_comedy", [3,1,1,3,1,1,1,2,2,1,1,3,2,4]),
-    ("workshop",       "Workshop",            "Workshop",         None,         C.creative_cultural, None,             [3,1,1,3,1,1,1,2,2,1,1,3,2,3]),
-    ("spinning_movie", "Spinning Movie Night","Spinning Movie night", "Movie Night", C.group_cardio, "directions_bike",[3,1,2,2,4,2,5,2,1,1,1,3,1,2]),
-    ("spinning_ftp",   "Spinning FTP Test",   "Spinning FTP-test", None,        C.group_cardio,     "directions_bike",[1,4,2,2,5,2,5,2,1,1,1,1,2,1]),
+    # ("lecture",        "Lecture",             "Lezing",           None,         C.creative_cultural, "menu_book",      [2,1,1,2,1,1,1,1,1,1,1,2,2,4]),
+    # ("performance",    "Performance / Show",  "Voorstelling",     None,         C.creative_cultural, "theater_comedy", [3,1,1,3,1,1,1,2,2,1,1,3,2,4]),
+    # ("workshop",       "Workshop",            "Workshop",         None,         C.creative_cultural, None,             [3,1,1,3,1,1,1,2,2,1,1,3,2,3]),
+    # ("spinning_movie", "Spinning Movie Night","Spinning Movie night", "Movie Night", C.group_cardio, "directions_bike",[3,1,2,2,4,2,5,2,1,1,1,3,1,2]),
+    # ("spinning_ftp",   "Spinning FTP Test",   "Spinning FTP-test", None,        C.group_cardio,     "directions_bike",[1,4,2,2,5,2,5,2,1,1,1,1,2,1]),
 ]
 
 
