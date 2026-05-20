@@ -15,53 +15,13 @@ import numpy as np
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
+from src.config import EXCLUDED_ACTIVITY_IDS, WEIGHT_KEYS
 from src.firebase import get_app, get_db
 from src.ml.nearest_neighbor import build_index
-from src.routers import derive_preferences, health, recommendations
+from src.routers import health, recommendations
+from src.storage import load_historical_activities
 
 load_dotenv()
-
-
-# ---------------------------------------------------------------------------
-# Activity IDs excluded from the NN index.
-#
-# These are services, assessments, event formats, or meet-and-play variants
-# that are not meaningfully recommendable as regular activities.
-# ---------------------------------------------------------------------------
-
-EXCLUDED_ACTIVITY_IDS: frozenset[str] = frozenset({
-    # Meet & Play event formats
-    "meet_and_play_beach_volleyball",
-    "meet_and_play_basketball",
-    "meet_and_play_volleyball",
-    "meet_and_play_tennis",
-    "beach_volleyball_meetplay",
-    "volleyball_meetplay",
-    "tennis_meetplay",
-    # Internal competition event
-    "internal_comp",
-    # Assessment & advisory services
-    "fms_test",
-    "run_analysis",
-    "nutrition_advice",
-    "nutrition_advice_medical",
-    # Generic cultural/coaching umbrella entries (not specific activities)
-    "culture",
-    "mental_sport",
-    # One-off events
-    "lecture",
-    "performance",
-    "workshop",
-    "spinning_movie",
-    "spinning_ftp",
-})
-
-# Canonical order of the 14 taxonomy feature keys.
-WEIGHT_KEYS: list[str] = [
-    "social", "goal", "energy_type", "variety",
-    "intensity", "strength", "fitness", "coordination", "flexibility",
-    "contact", "opponent", "social_interaction", "tactical", "mental_calm",
-]
 
 
 # ---------------------------------------------------------------------------
@@ -94,15 +54,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         if d.to_dict().get("category")
     }
 
-    # 5. Build an in-memory activity-weights lookup: doc_id → {feature_key: float}.
-    #    Used by the derive-preferences endpoint to compute the rating-weighted
-    #    feature average without re-fetching the activities collection.
-    app.state.activity_weights: dict[str, dict[str, float]] = {
-        d.id: {k: float(d.to_dict()["weights"].get(k, 0.5)) for k in WEIGHT_KEYS}
-        for d in valid_docs
-    }
-
-    # 6. Build the nearest-neighbour index from the valid activity vectors.
+    # 5. Build the nearest-neighbour index from the valid activity vectors.
     if valid_docs:
         vectors = np.array(
             [
@@ -119,6 +71,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         item_ids = []
 
     app.state.nn_index = build_index(vectors, item_ids)
+
+    # 6. Load historical user activity profiles for collaborative recommendations.
+    app.state.historical_user_activities = load_historical_activities()
+    print(f"[startup] Loaded {len(app.state.historical_user_activities)} historical user profiles.")
 
     yield
 
@@ -140,4 +96,3 @@ app = FastAPI(
 # Routers
 app.include_router(health.router)
 app.include_router(recommendations.router)
-app.include_router(derive_preferences.router)

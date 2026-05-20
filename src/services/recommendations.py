@@ -1,63 +1,28 @@
 """
 Recommendation service.
 
-1. Read the full user document from Firestore in one fetch.
+Orchestrates the full recommendation pipeline:
+1. Read user preferences (features + categories) from Firestore in one fetch.
 2. Build the 14-dim feature vector.
-3. Query the NN index for a larger candidate pool (k * 3 + already-rated count).
-4. Exclude activities the user has already rated.
-5. Re-rank remaining candidates using a soft category preference boost.
-6. Return the top-k (activity_id, match_score) pairs.
+3. Query the NN index for a larger candidate pool (k * 3).
+4. Re-rank candidates using a soft category preference boost.
+5. Return the top-k activity IDs.
 """
+
+from collections import defaultdict
 
 from google.cloud.firestore import Client
 
+from src.config import EXCLUDED_ACTIVITY_IDS
 from src.ml.nearest_neighbor import NearestNeighborIndex
-from src.models.user import CategoryPreferences
-from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS, get_user_data
+from src.models.user import CategoryPreferences, FeaturePreferences
+from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS, get_user_full_data, get_user_preferences_raw
 
+# How strongly category preference bends the NN ranking.
+# Score = cosine_similarity + ALPHA * (cat_pref - 0.5)
+# At ALPHA=0.3 a maximally preferred category (1.0) adds +0.15,
+# a maximally disliked category (0.0) subtracts -0.15.
 CATEGORY_BOOST_ALPHA = 0.3
-"""
-Strength of the category preference boost on top of cosine similarity.
-    final_score = cosine_similarity + ALPHA * (cat_pref - 0.5)
-At ALPHA=0.3, a maximally preferred category (1.0) adds +0.15;
-a maximally disliked category (0.0) subtracts -0.15.
-
-The boost drives ranking AND feeds into the displayed match score, so the
-displayed score is always monotonic with the rank.
-"""
-
-MATCH_SCORE_INPUT_FLOOR = 0.70
-MATCH_SCORE_INPUT_CEILING = 1.0
-MATCH_SCORE_DISPLAY_FLOOR = 40
-"""
-Match score calibration.
-
-The displayed match (0-100) is a linear rescale of `final_score`
-(= cosine_similarity + category_boost) from
-[MATCH_SCORE_INPUT_FLOOR, MATCH_SCORE_INPUT_CEILING] onto [0, 100], then
-clamped to [MATCH_SCORE_DISPLAY_FLOOR, 100].
-
-Why these numbers:
-- Cosine similarity over 14-dim vectors in [0,1]^14 naturally clusters in the
-  upper band (~0.85-0.99) because all vectors live in the positive orthant.
-  A linear rescale spreads this band out across the upper half of the display
-  range instead of letting everything bunch at 99%.
-- A perfect feature match (cosine = 1.0, no boost) still displays as 100.
-  A near-perfect match plus a maximally preferred category (final_score > 1.0)
-  also displays as 100 — both qualify as "ideal match" territory.
-- The 40 floor guarantees that even the least-similar item in a top-k list
-  still reads as a reasonable match.
-- Using `final_score` (not raw cosine) guarantees that a higher displayed
-  score never ranks below a lower displayed score.
-"""
-
-
-def _to_match_score(final_score: float) -> int:
-    raw = (final_score - MATCH_SCORE_INPUT_FLOOR) / (
-        MATCH_SCORE_INPUT_CEILING - MATCH_SCORE_INPUT_FLOOR
-    )
-    pct = round(raw * 100)
-    return max(MATCH_SCORE_DISPLAY_FLOOR, min(100, pct))
 
 
 async def get_recommendations(
@@ -66,13 +31,9 @@ async def get_recommendations(
     db: Client,
     nn_index: NearestNeighborIndex,
     activity_categories: dict[str, str],
-) -> list[tuple[str, int]]:
+) -> list[str]:
     """
-    Return the top-k recommended (activity_id, match_score) pairs for a user.
-
-    Match scores are calibrated 0-100 values derived from the same `final_score`
-    used for ranking (cosine similarity + category preference boost), so the
-    displayed score is always monotonic with the rank.
+    Return the top-k recommended activity IDs for a user.
 
     Parameters
     ----------
@@ -85,34 +46,35 @@ async def get_recommendations(
     nn_index:
         Fitted nearest-neighbour index (built at startup).
     activity_categories:
-        Mapping of activity doc_id -> category slug, built at startup.
+        Mapping of activity doc_id → category slug, built at startup.
         Used to look up each candidate's category without a Firestore read.
 
     Returns
     -------
-    list[tuple[str, int]]
-        Ordered list of (activity_id, match_score) pairs, best match first.
+    list[str]
+        Ordered list of activity document IDs, best match first.
     """
-    user_data = await get_user_data(db, uid)
-    preferences = user_data.get("preferences", {})
+    # 1. Fetch the full preferences map once.
+    preferences = await get_user_preferences_raw(db, uid)
     features_raw = preferences.get("features", {})
     categories_raw = preferences.get("categories", {})
-    rated_ids: set[str] = set(user_data.get("activityRatings", {}).keys())
 
+    # 2. Build the 14-dim feature vector (missing keys → 0.5).
     feature_vector = [features_raw.get(key, DEFAULT_VALUE) for key in WEIGHT_KEYS]
 
+    # 3. Parse category preferences; fall back to neutral defaults for missing slugs.
     category_prefs = CategoryPreferences(**{
         k: categories_raw.get(k, DEFAULT_VALUE)
         for k in CategoryPreferences.model_fields
     })
 
-    n_candidates = min(k * 3 + len(rated_ids), len(activity_categories))
+    # 4. Query the NN index for a larger candidate pool to allow re-ranking headroom.
+    n_candidates = min(k * 3, len(activity_categories))
     candidates: list[tuple[str, float]] = nn_index.query(
         feature_vector, k=n_candidates, return_distances=True
-    )
+    )  # type: ignore[assignment]
 
-    candidates = [(aid, sim) for aid, sim in candidates if aid not in rated_ids]
-
+    # 5. Re-rank: cosine_similarity + alpha * (cat_pref - 0.5)
     scored: list[tuple[float, str]] = []
     for activity_id, similarity in candidates:
         category_slug = activity_categories.get(activity_id)
@@ -121,7 +83,38 @@ async def get_recommendations(
         scored.append((final_score, activity_id))
 
     scored.sort(key=lambda x: x[0], reverse=True)
-    return [
-        (activity_id, _to_match_score(final_score))
-        for final_score, activity_id in scored[:k]
-    ]
+    return [activity_id for _, activity_id in scored[:k]]
+
+
+async def get_collaborative_recommendations(
+    uid: str,
+    k: int,
+    db: Client,
+    historical_user_activities: list[dict[str, float]],
+) -> list[str]:
+    """
+    Return the top-k collaborative recommendations for a user.
+
+    Finds historical users with overlapping activity history and surfaces
+    activities they attended that this user has not tried yet.
+    """
+    user_data = await get_user_full_data(db, uid)
+    tried_activity_ids = set(user_data.get("activityRatings", {}).keys())
+
+    activity_scores: dict[str, float] = defaultdict(float)
+
+    for user_profile in historical_user_activities:
+        relevance = sum(
+            user_profile.get(activity_id, 0.0)
+            for activity_id in tried_activity_ids
+        )
+        if relevance == 0.0:
+            continue
+
+        for activity_id, freq in user_profile.items():
+            if activity_id in tried_activity_ids or activity_id in EXCLUDED_ACTIVITY_IDS:
+                continue
+            activity_scores[activity_id] += relevance * freq
+
+    ranked = sorted(activity_scores, key=lambda a: activity_scores[a], reverse=True)
+    return ranked[:k]
