@@ -20,3 +20,7 @@ class RecommendationItem(BaseModel):
 
 class RecommendationResponse(BaseModel):
     items: list[RecommendationItem]
+
+
+class CollaborativeRecommendationResponse(BaseModel):
+    item_ids: list[str]

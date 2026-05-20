@@ -9,25 +9,8 @@ missing keys to 0.5.
 from fastapi import HTTPException, status
 from google.cloud.firestore import Client
 
+from src.config import WEIGHT_KEYS
 from src.models.user import FeaturePreferences
-
-# Canonical order of the 14 taxonomy feature keys — must match activity weights.
-WEIGHT_KEYS: list[str] = [
-    "social",
-    "goal",
-    "energy_type",
-    "variety",
-    "intensity",
-    "strength",
-    "fitness",
-    "coordination",
-    "flexibility",
-    "contact",
-    "opponent",
-    "social_interaction",
-    "tactical",
-    "mental_calm",
-]
 
 DEFAULT_VALUE = 0.5
 
