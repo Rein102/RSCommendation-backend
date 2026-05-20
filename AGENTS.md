@@ -40,15 +40,19 @@ python tools/build_historical_profiles.py
 
 ## Architecture
 
-- **Entrypoint**: `main.py:app` — FastAPI instance; lifespan startup initialises Firebase, builds the NN index, caches the activity→category map, and loads historical user profiles
+- **Entrypoint**: `main.py:app` — FastAPI instance; lifespan startup initialises Firebase, builds the NN index, caches the activity→category map, the activity-weights lookup, and loads historical user profiles
 - **Auth**: all protected routes use `src/dependencies.py:get_current_user` — verifies Firebase Bearer tokens, raises HTTP 401 on failure
-- **Routers**: `src/routers/health.py` (public `GET /health`), `src/routers/recommendations.py` (auth-protected `GET /recommendations` and `GET /recommendations/collaborative`)
+- **Routers**:
+    - `src/routers/health.py` (public `GET /health`)
+    - `src/routers/recommendations.py` (auth-protected `GET /recommendations` and `GET /recommendations/collaborative`)
+    - `src/routers/derive_preferences.py` (auth-protected `POST /derive-preferences`)
 - **ML index**: built at startup from Firestore `activities` collection (excluding `EXCLUDED_ACTIVITY_IDS`), stored at `app.state.nn_index`
 - **Activity category cache**: `app.state.activity_categories: dict[str, str]` — maps activity doc_id → category slug, built at startup to avoid per-request Firestore reads during re-ranking
+- **Activity weights cache**: `app.state.activity_weights: dict[str, dict[str, float]]` — maps activity doc_id → 14-key feature weights map. Consumed by the derive-preferences service to compute the rating-weighted feature average without re-fetching the activities collection.
 - **Historical user profiles**: `app.state.historical_user_activities: list[dict[str, float]]` — list of `{activity_id: relative_frequency}` dicts loaded from `model_artifacts/historical_user_activities.json` via `src/storage.py`
 - **Config**: shared constants (`EXCLUDED_ACTIVITY_IDS`, `WEIGHT_KEYS`) live in `src/config.py` — single source of truth used by startup, services, and tooling
 - **Models**: Pydantic schemas in `src/models/` — `category.py`, `user.py`, `recommendations.py`
-- **Services**: business logic in `src/services/` — `user_vectors.py`, `recommendations.py`
+- **Services**: business logic in `src/services/` — `user_vectors.py`, `recommendations.py`, `derive_preferences.py`
 - **Storage**: `src/storage.py` — abstracts artifact loading; the only file that knows the artifact path (future GCS migration point)
 
 ## Recommendation flows
@@ -76,6 +80,24 @@ python tools/build_historical_profiles.py
    d. Accumulates weighted scores: `score[activity] += relevance * frequency` for unseen, non-excluded activities
    e. Returns top-k activity IDs by score
 4. Response: `{ item_ids: [...] }`
+
+## Derive-preferences flow
+
+1. Client sends `POST /derive-preferences` (no body) with a Firebase ID token
+2. Backend extracts `uid` from the verified token
+3. `src/services/derive_preferences.py:derive_preferences()`:
+   a. Reads `users/{uid}` — gets `activityRatings`, current `preferences`, and `manualOverrides`
+   b. Computes pure rating-weighted derivation:
+      - For each of 14 feature keys: `Σ(norm_rating × activity_weight) / Σ(norm_rating)` (default 0.5)
+      - For each of 10 category slugs: `mean(norm_rating)` across rated activities in that slug (default 0.5)
+      - `norm_rating = rating / 5.0`
+   c. Merges with manual overrides: for each key in `manualOverrides`, keeps the current value from `users/{uid}.preferences` instead of the derived one
+   d. Writes merged result to `users/{uid}.preferences` (Firestore merge)
+4. Response: `{ features: {...}, categories: {...} }` — the merged preferences
+
+Used by Flutter after any change that affects ratings (onboarding finish,
+adding/removing/re-rating an activity in Profile → Activities, or the "Reset
+based on tried sports" button on Profile → Preferences).
 
 ## Firestore schema
 
@@ -105,11 +127,17 @@ icon:    str     Flutter Material icon name
 
 ### `users/{uid}`
 
-Written directly by the Flutter client via the Firebase SDK.
+Mostly written directly by the Flutter client via the Firebase SDK. The
+`preferences` field is written by the backend's `POST /derive-preferences`
+endpoint.
 
 ```
 onboardingComplete:  bool
-preferences:
+activityRatings:     map    activity_id → float rating (1.0–5.0)
+                            Raw ratings the user has given activities.
+                            Owned by Flutter.
+preferences:                Derived + override-merged preference vector.
+                            Owned by the backend (POST /derive-preferences).
     features:    map    14 float keys matching activity weight keys (0.0–1.0, default 0.5)
         social, goal, energy_type, variety, intensity, strength, fitness,
         coordination, flexibility, contact, opponent, social_interaction,
@@ -120,6 +148,12 @@ preferences:
 activityRatings:     map    activity doc_id → rating (written by the Flutter client)
                             Used by collaborative filtering to determine which activities
                             the user has already tried
+manualOverrides:     list[str]  Preference keys (mix of 14 feature keys + 10
+                                category slugs) the user has manually adjusted.
+                                The derive-preferences endpoint preserves the
+                                existing value of these keys instead of
+                                overwriting with the freshly-derived one.
+                                Owned by Flutter. Missing → treated as empty.
 ```
 
 ## Category slugs
