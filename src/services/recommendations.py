@@ -10,6 +10,7 @@ Recommendation service.
 6. Return the top-k (activity_id, match_score) pairs.
 """
 
+import random
 from collections import defaultdict
 
 from google.cloud.firestore import Client
@@ -167,3 +168,49 @@ async def get_collaborative_recommendations(
 
     ranked = sorted(activity_scores, key=lambda a: activity_scores[a], reverse=True)
     return ranked[:k]
+
+
+async def get_random_recommendations(
+    uid: str,
+    k: int,
+    db: Client,
+    activity_categories: dict[str, str],
+) -> list[tuple[str, int]]:
+    """
+    Return k random (activity_id, match_score) pairs for a user study control group.
+
+    Candidates exclude already-rated activities and EXCLUDED_ACTIVITY_IDS (the
+    category cache is already built from the filtered set at startup, so we only
+    need to subtract rated IDs). Scores are random integers in [40, 100] sorted
+    descending so the response looks indistinguishable from a real one.
+    """
+    user_data = await get_user_data(db, uid)
+    rated_ids: set[str] = set(user_data.get("activityRatings", {}).keys())
+
+    candidates = [aid for aid in activity_categories if aid not in rated_ids]
+    chosen = random.sample(candidates, min(k, len(candidates)))
+
+    scores = sorted(
+        [random.randint(MATCH_SCORE_DISPLAY_FLOOR, 100) for _ in chosen],
+        reverse=True,
+    )
+    return list(zip(chosen, scores))
+
+
+async def get_random_collaborative_recommendations(
+    uid: str,
+    k: int,
+    db: Client,
+    activity_categories: dict[str, str],
+) -> list[str]:
+    """
+    Return k random activity IDs for a user study control group.
+
+    Same filtering as the real collaborative endpoint: excludes already-rated
+    activities and EXCLUDED_ACTIVITY_IDS.
+    """
+    user_data = await get_user_data(db, uid)
+    rated_ids: set[str] = set(user_data.get("activityRatings", {}).keys())
+
+    candidates = [aid for aid in activity_categories if aid not in rated_ids]
+    return random.sample(candidates, min(k, len(candidates)))
