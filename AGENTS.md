@@ -149,16 +149,31 @@ based on tried sports" button on Profile → Preferences).
 ### `activities/{doc_id}`
 
 ```
-name:      str            English display name
-nameNl:    str            Dutch name
-extra:     str | None     Sub-variant label (e.g. "Basic", "Women"), null for base activities
-category:  str            Category slug (e.g. "team_sports") — see CategorySlug enum
-icon:      str | None     Flutter Material icon name
-imageUrl:  str | None     Reserved for future photos; null for now
-weights:   map            14 float keys (0.0–1.0):
+name:            str            English display name
+nameNl:          str            Dutch name
+extra:           str | None     Sub-variant label (e.g. "Basic", "Women", "60+"), null for base activities
+category:        str            Category slug (e.g. "team_sports") — see CategorySlug enum
+icon:            str | None     Flutter Material icon name
+imageUrl:        str | None     Reserved for future photos; null for now
+weights:         map            14 float keys (0.0–1.0):
     social, goal, energy_type, variety, intensity, strength, fitness,
     coordination, flexibility, contact, opponent, social_interaction,
     tactical, mental_calm
+environment:     str            One of "indoor", "outdoor", "both"
+groupType:       str            One of "solo", "partner", "group", "team"
+description:     str            Official RSC English activity description
+descriptionNl:   str            Official RSC Dutch activity description
+facilities:      str | None     Facility/location details (EN)
+facilitiesNl:    str | None     Facility/location details (NL)
+equipment:       str | None     Equipment/clothing requirements (EN)
+equipmentNl:     str | None     Equipment/clothing requirements (NL)
+prerequisites:   str | None     Experience/skill prerequisites (EN)
+prerequisitesNl: str | None     Experience/skill prerequisites (NL)
+studentClub:     str | None     Associated student club name
+studentClubUrl:  str | None     Student club URL
+booking:         str | None     Booking/reservation info (EN)
+bookingNl:       str | None     Booking/reservation info (NL)
+sourceUrl:       str | None     RSC website URL for the activity
 ```
 
 ### `categories/{slug}`

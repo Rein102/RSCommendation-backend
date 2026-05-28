@@ -38,12 +38,11 @@ def _build_name_to_id() -> dict[str, str]:
     Map lowercase Dutch activity name -> Firestore doc ID.
     When multiple activities share the same nameNl, the one with extra=None wins.
     """
-    # ACTIVITIES tuple: (doc_id, name_en, name_nl, extra, category, icon, scores)
     mapping: dict[str, str] = {}
-    for doc_id, _, name_nl, extra, *_ in ACTIVITIES:
-        key = name_nl.lower()
-        if key not in mapping or extra is None:
-            mapping[key] = doc_id
+    for activity in ACTIVITIES:
+        key = activity["nameNl"].lower()
+        if key not in mapping or activity["extra"] is None:
+            mapping[key] = activity["id"]
     return mapping
 
 
