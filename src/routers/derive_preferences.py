@@ -40,8 +40,11 @@ async def derive_preferences_endpoint(
     activity_categories: dict[str, str] = getattr(
         request.app.state, "activity_categories", None
     )
+    active_category_slugs: set[str] = getattr(
+        request.app.state, "active_category_slugs", None
+    )
 
-    if not activity_weights or not activity_categories:
+    if not activity_weights or not activity_categories or not active_category_slugs:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Activity cache is not ready yet.",
@@ -52,6 +55,7 @@ async def derive_preferences_endpoint(
         db=request.app.state.db,
         activity_weights=activity_weights,
         activity_categories=activity_categories,
+        active_category_slugs=active_category_slugs,
     )
 
     return DerivePreferencesResponse(

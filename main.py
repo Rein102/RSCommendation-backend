@@ -54,6 +54,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         if d.to_dict().get("category")
     }
 
+    # 4b. Derive the set of category slugs that actually have at least one
+    #     non-excluded activity.  Used by derive-preferences to avoid writing
+    #     preference values for empty categories.
+    app.state.active_category_slugs: set[str] = set(
+        app.state.activity_categories.values()
+    )
+
     # 5. Build an in-memory activity-weights lookup: doc_id → {feature_key: float}.
     #    Used by the derive-preferences endpoint to compute the rating-weighted
     #    feature average without re-fetching the activities collection.

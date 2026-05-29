@@ -8,7 +8,7 @@ For each of the 14 feature keys:
 where `norm_rating = rating / 5.0`. Defaults to 0.5 when no rated activity
 contributes to that key.
 
-For each of the 10 category slugs (Bayesian-smoothed mean):
+For each active category slug (Bayesian-smoothed mean):
     category[slug] = (Σ norm_rating + PRIOR_STRENGTH * 0.5)
                    / (n_ratings_in_slug + PRIOR_STRENGTH)
 This behaves like adding PRIOR_STRENGTH hypothetical neutral ratings (0.5)
@@ -31,14 +31,7 @@ from typing import Any
 from fastapi import HTTPException, status
 from google.cloud.firestore import Client
 
-from src.models.category import CategorySlug
 from src.services.user_vectors import DEFAULT_VALUE, WEIGHT_KEYS
-
-CATEGORY_SLUGS: list[str] = [slug.value for slug in CategorySlug]
-"""
-Canonical category slugs. Derived from the CategorySlug enum so this list
-stays in sync automatically if new categories are added.
-"""
 
 CATEGORY_PRIOR_STRENGTH = 2.0
 CATEGORY_PRIOR_MEAN = 0.5
@@ -69,6 +62,7 @@ def _derive_pure(
     activity_ratings: dict[str, float],
     activity_weights: dict[str, dict[str, float]],
     activity_categories: dict[str, str],
+    active_category_slugs: set[str],
 ) -> tuple[dict[str, float], dict[str, float]]:
     """Pure rating-weighted derivation, ignoring manual overrides.
 
@@ -120,7 +114,7 @@ def _derive_pure(
 
     return (
         {k: feature(k)  for k in WEIGHT_KEYS},
-        {s: category(s) for s in CATEGORY_SLUGS},
+        {s: category(s) for s in active_category_slugs},
     )
 
 
@@ -129,6 +123,7 @@ async def derive_preferences(
     db: Client,
     activity_weights: dict[str, dict[str, float]],
     activity_categories: dict[str, str],
+    active_category_slugs: set[str],
 ) -> dict[str, dict[str, float]]:
     """Derive, merge, persist, and return the user's preferences.
 
@@ -149,6 +144,9 @@ async def derive_preferences(
         startup.
     activity_categories:
         In-memory map of activity doc_id → category slug, built at startup.
+    active_category_slugs:
+        Set of category slugs that have at least one non-excluded activity.
+        Only these categories get a derived preference value.
 
     Returns
     -------
@@ -188,6 +186,7 @@ async def derive_preferences(
         activity_ratings=activity_ratings,
         activity_weights=activity_weights,
         activity_categories=activity_categories,
+        active_category_slugs=active_category_slugs,
     )
 
     manual_overrides: set[str] = {str(k) for k in overrides_raw if isinstance(k, str)}
@@ -207,7 +206,7 @@ async def derive_preferences(
             merged_features[key] = derived_features[key]
 
     merged_categories: dict[str, float] = {}
-    for slug in CATEGORY_SLUGS:
+    for slug in active_category_slugs:
         if slug in manual_overrides and slug in current_categories:
             try:
                 merged_categories[slug] = max(0.0, min(1.0, float(current_categories[slug])))
