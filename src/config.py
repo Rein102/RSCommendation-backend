@@ -1,28 +1,19 @@
 EXCLUDED_ACTIVITY_IDS: frozenset[str] = frozenset({
-    # Meet & Play event formats
-    "meet_and_play_beach_volleyball",
-    "meet_and_play_basketball",
-    "meet_and_play_volleyball",
-    "meet_and_play_tennis",
-    "beach_volleyball_meetplay",
-    "volleyball_meetplay",
-    "tennis_meetplay",
-    # Internal competition event
-    "internal_comp",
-    # Assessment & advisory services
-    "fms_test",
-    "run_analysis",
-    "nutrition_advice",
-    "nutrition_advice_medical",
-    # Generic cultural/coaching umbrella entries (not specific activities)
-    "culture",
-    "mental_sport",
-    # One-off events
-    "lecture",
-    "performance",
-    "workshop",
-    "spinning_movie",
-    "spinning_ftp",
+    "mom_fit",
+    "body_workout_shape_60",
+    "dance_workout_60",
+    "latin_mix_60",
+    "pilates_60",
+    "strength_technique_60",
+    "strength_training_60",
+    "tennis_60",
+    "drawing_painting",
+    "guitar",
+    "photography",
+    "theatre",
+    "singer_songwriter",
+    "vocals",
+    "literature",
 })
 
 WEIGHT_KEYS: list[str] = [

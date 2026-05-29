@@ -37,6 +37,7 @@ load_dotenv()
 from google.cloud import storage as gcs
 from google.cloud.storage import Bucket
 from google.api_core.exceptions import Conflict
+from src.config import EXCLUDED_ACTIVITY_IDS
 from src.firebase import get_app, get_db
 
 
@@ -135,12 +136,18 @@ def upload_images(flutter_root: Path, *, dry_run: bool = False) -> None:
     seeded_ids = {doc.id for doc in activities_ref.list_documents()}
     print(f"Found {len(seeded_ids)} seeded activities in Firestore")
 
-    # Filter to activities that exist in both
-    uploadable = {aid: path for aid, path in image_map.items() if aid in seeded_ids}
-    skipped = {aid for aid in image_map if aid not in seeded_ids}
-    print(f"Will upload {len(uploadable)} images ({len(skipped)} skipped — not seeded)")
-    if skipped:
-        print(f"  Skipped IDs: {sorted(skipped)}")
+    # Filter to activities that exist in both, excluding EXCLUDED_ACTIVITY_IDS
+    excluded = {aid for aid in image_map if aid in EXCLUDED_ACTIVITY_IDS}
+    not_seeded = {aid for aid in image_map if aid not in seeded_ids and aid not in excluded}
+    uploadable = {
+        aid: path for aid, path in image_map.items()
+        if aid in seeded_ids and aid not in EXCLUDED_ACTIVITY_IDS
+    }
+    print(f"Will upload {len(uploadable)} images")
+    if excluded:
+        print(f"  Skipped {len(excluded)} excluded: {sorted(excluded)}")
+    if not_seeded:
+        print(f"  Skipped {len(not_seeded)} not seeded: {sorted(not_seeded)}")
     print()
 
     if dry_run:

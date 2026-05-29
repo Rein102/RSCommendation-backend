@@ -46,7 +46,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dotenv import load_dotenv
-from src.config import WEIGHT_KEYS
+from src.config import EXCLUDED_ACTIVITY_IDS, WEIGHT_KEYS
 from src.firebase import get_app, get_db
 from src.models.category import CategorySlug
 
@@ -1418,6 +1418,30 @@ ACTIVITIES: list[dict] = [
         "bookingNl": None,
         "sourceUrl": 'https://publiek.usc.ru.nl/info/?browser=on&lang=en&menu=verberg&mode=activiteit&standaard=&type=&naam=Gewichtheffen',
     },
+    {
+        "id": "fitness_workshop",
+        "name": "Fitness Workshop",
+        "nameNl": "Fitness workshop",
+        "extra": None,
+        "category": C.fitness_strength,
+        "icon": "fitness_center",
+        "scores": [3,2,3,4,3,4,3,4,3,1,1,3,2,2],
+        "environment": "indoor",
+        "groupType": "group",
+        "description": 'Several times a week, we offer a fitness workshop. During these workshops you emphasize one specific theme in terms of theory and performance in a small group, so you can work and improve on them by yourself afterwards. The themes offered as a workshop are: pull up, glute training, mobility drills, weight lifting, and handstand.',
+        "descriptionNl": 'Een aantal keer per week bieden we een fitness workshop aan. Tijdens zo\'n workshop behandel je in een klein groepje \xe9\xe9n bepaald fitnessthema op inhoud en uitvoering zodat je hier voortaan zelf beter mee vooruit kan. De thema\'s die als workshop aangeboden worden zijn: pull up, glute training, mobility drills, gewichtheffen en handstand.',
+        "facilities": None,
+        "facilitiesNl": None,
+        "equipment": None,
+        "equipmentNl": None,
+        "prerequisites": None,
+        "prerequisitesNl": None,
+        "studentClub": None,
+        "studentClubUrl": None,
+        "booking": 'Fitness workshops are offered as ticket hours.',
+        "bookingNl": 'Fitness workshops worden als ticketuur aangeboden.',
+        "sourceUrl": 'https://publiek.usc.ru.nl/info/?browser=on&lang=en&menu=verberg&mode=activiteit&standaard=&type=&naam=Fitness+workshop',
+    },
 
     # =========================================================================
     # Group cardio classes
@@ -2299,23 +2323,23 @@ ACTIVITIES: list[dict] = [
         "sourceUrl": 'https://publiek.usc.ru.nl/info/?browser=on&lang=en&menu=verberg&mode=activiteit&standaard=&type=&naam=Zeilen',
     },
     {
-        "id": "surfing",
-        "name": "Surfing",
-        "nameNl": "Surfen",
-        "extra": "Introduction",
+        "id": "windsurfing",
+        "name": "Wind Surfing",
+        "nameNl": "Windsurfen",
+        "extra": None,
         "category": C.outdoor_adventure,
         "icon": None,
         "scores": [2,2,4,5,4,4,4,5,3,1,1,2,3,2],
         "environment": "outdoor",
         "groupType": "group",
-        "description": 'Whether you are an adrenaline junkie who lives for the thrill of high speeds, conquering waves, and catching air, or you prefer a more relaxed approach, drifting over the swells with the sun on your face and the wind in your hair, windsurfing has something for everyone!',
-        "descriptionNl": 'Of je nu een adrenaline junkie bent en kickt op het maken van snelheid, het trotseren van golven en het loskomen van het water, of je het liever wat rustiger aan doet, deinend over de golfjes met de zon op je gezicht en de wind door je haren: windsurfen is er voor iedereen!',
-        "facilities": 'Ticket hours take place at the Bastion on the Spiegelwaal in Nijmegen.',
+        "description": 'Whether you are an adrenaline junkie who lives for the thrill of high speeds, conquering waves, and catching air, or you prefer a more relaxed approach, drifting over the swells with the sun on your face and the wind in your hair, windsurfing has something for everyone! The Nijmegen Student Surf Association Aeolus has been surfing fanatically for over 20 years in Nijmegen, but also far beyond. Aeolus has its own clubhouse at the Kraayenbergse Plassen, just south of Nijmegen and has a large collection of modern surfing equipment for both beginners and advanced surfers. In addition, Aeolus has a second location in the Watersports Centre Nijmegen at the Spiegelwaal and also regularly surfs in Zeeland, Friesland and even Spain, Denmark or Portugal to look for the wind. Every spring and autumn, Aeolus organizes a beginner course. Over the course of three weekends (plus an optional weekend getaway), participants learn the basics of windsurfing. Completing the course includes a six-month membership, allowing you to fully experience the atmosphere of the association. In collaboration with student association Aeolus, Radboud Sport & Culture offers windsurfing ticket hours a few times a year. These ticket hours are intended as a first introduction to surfing so that, if you like it, you can start an introductory course at Aeolus.',
+        "descriptionNl": 'Of je nu een adrenaline junkie bent en kickt op het maken van snelheid, het trotseren van golven en het loskomen van het water, of je het liever wat rustiger aan doet, deinend over de golfjes met de zon op je gezicht en de wind door je haren: windsurfen is er voor iedereen! Nijmeegse Studenten Surf Vereniging Aeolus heeft haar surfspot aan de Kraaijenbergse Plassen. Hier wordt veel gesurft en regelmatig, al dan niet met barbecue of kampvuur, gechilld. Met de eigen surfbus en trailer worden ook surftrips in binnen- en buitenland gemaakt. Hiernaast organiseert Aeolus ook andere leuke activiteiten zoals wakeboarden, spelletjesavonden en een liftwedstrijd. Ieder voor- en najaar organiseert Aeolus een beginnerscursus. In drie weekenden (en een optioneel weekendje weg) leren de deelnemers de basics van het windsurfen. In samenwerking met studentenvereniging Aeolus biedt Radboud Sport & Cultuur een aantal keer per jaar ticketuren windsurfen aan. Deze ticketuren zijn bedoeld als eerste kennismaking met de surfsport zodat, als deze je bevalt, je op korte termijn aan een introductiecursus bij Aeolus kunt beginnen.',
+        "facilities": 'The windsurfing ticket hours are given at the Bastion on the Spiegelwaal in Nijmegen.',
         "facilitiesNl": 'De ticketuren windsurfen worden gegeven bij het Bastion aan de Spiegelwaal in Nijmegen.',
-        "equipment": 'Wetsuits are available to borrow. Wear your own swimwear underneath.',
-        "equipmentNl": 'Wetsuits zijn aanwezig en mag je lenen. Onder je wetsuit draag je je eigen zwemkleding.',
-        "prerequisites": 'Swimming diploma A required. Lessons are in Dutch. Participants go in pairs for safety.',
-        "prerequisitesNl": "Voorwaarde voor deelname is het bezit van minimaal zwemdiploma A. De lessen zijn in het Nederlands. Deelnemers gaan in duo's het water op.",
+        "equipment": 'Wetsuits are available to borrow for the ticket hour. Wear your own swimwear underneath.',
+        "equipmentNl": 'Wetsuits zijn aanwezig en mag je lenen voor het ticketuur. Onder je wetsuit draag je je eigen zwemkleding.',
+        "prerequisites": 'Swimming diploma A required. Participants go into the water in pairs for safety. Lessons are in Dutch.',
+        "prerequisitesNl": "Voorwaarde voor deelname is het bezit van minimaal zwemdiploma A. Deelnemers gaan in duo's het water op. De lessen zijn in het Nederlands.",
         "studentClub": 'Nijmeegse Studenten Surf Vereniging Aeolus',
         "studentClubUrl": 'https://nssvaeolus.nl/',
         "booking": None,
@@ -2913,11 +2937,34 @@ def seed() -> None:
     db = get_db()
 
     collection = db.collection("activities")
+
+    # ------------------------------------------------------------------
+    # 1. Delete any previously-seeded excluded activities from Firestore
+    # ------------------------------------------------------------------
+    del_batch = db.batch()
+    del_count = 0
+    for excluded_id in sorted(EXCLUDED_ACTIVITY_IDS):
+        del_batch.delete(collection.document(excluded_id))
+        del_count += 1
+        print(f"  Queued delete: {excluded_id}")
+
+    if del_count:
+        del_batch.commit()
+        print(f"  Deleted {del_count} excluded activity documents.\n")
+
+    # ------------------------------------------------------------------
+    # 2. Seed non-excluded activities
+    # ------------------------------------------------------------------
     batch = db.batch()
     batch_count = 0
     total = 0
+    skipped = 0
 
     for activity in ACTIVITIES:
+        if activity["id"] in EXCLUDED_ACTIVITY_IDS:
+            skipped += 1
+            continue
+
         weights = w(activity["scores"])
         data: dict = {
             "name": activity["name"],
@@ -2958,7 +3005,7 @@ def seed() -> None:
     if batch_count > 0:
         batch.commit()
 
-    print(f"Done — seeded {total} activities into `activities` collection.")
+    print(f"Done — seeded {total} activities, skipped {skipped} excluded.")
 
 
 if __name__ == "__main__":
