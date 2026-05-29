@@ -14,6 +14,7 @@ EXCLUDED_ACTIVITY_IDS: frozenset[str] = frozenset({
     "singer_songwriter",
     "vocals",
     "literature",
+    "chess",
 })
 
 WEIGHT_KEYS: list[str] = [
